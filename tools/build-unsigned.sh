@@ -11,7 +11,7 @@ work=$(mktemp -d build/unsigned.XXXXXXXX)
 mkdir -p "$work"/{classes,gen,dex}
 sed 's/<manifest /<manifest package="dev.scriptable.android.ru" /;s/${applicationId}/dev.scriptable.android.ru/g' "$src/AndroidManifest.xml" > "$work/AndroidManifest.xml"
 aapt2 compile --dir "$src/res" -o "$work/res.zip"
-aapt2 link -I "$platform" --manifest "$work/AndroidManifest.xml" --min-sdk-version 26 --target-sdk-version 35 --version-code 4 --version-name 0.2.1-ru2 --java "$work/gen" -A "$src/assets" -o "$work/base.apk" "$work/res.zip"
+aapt2 link -I "$platform" --manifest "$work/AndroidManifest.xml" --min-sdk-version 26 --target-sdk-version 35 --version-code 5 --version-name 0.2.1-ru3 --java "$work/gen" -A "$src/assets" -o "$work/base.apk" "$work/res.zip"
 mapfile -t sources < <(find "$src/java" "$work/gen" -name '*.java')
 javac -encoding UTF-8 -source 17 -target 17 -cp "$platform" -d "$work/classes" "${sources[@]}"
 jar cf "$work/classes.jar" -C "$work/classes" .

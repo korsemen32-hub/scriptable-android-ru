@@ -89,7 +89,7 @@
     nav.querySelectorAll('[data-tab]').forEach(button => button.onclick = () => navigate(button.dataset.tab));
   }
   function top(title, subtitle, action) {
-    return '<div class="top-brand"><span class="brand-mark"><img src="brand/app-icon-v2.png" width="34" height="34" alt="" decoding="async"></span><span class="brand-name">SCRIPTABLE <span>ANDROID</span></span><span class="edition-pill">RU 0.2.1-2</span></div><div class="top-head"><div><h1>' + title + '</h1><p class="subtitle">' + subtitle + '</p></div>' + (action || '') + '</div>';
+    return '<div class="top-brand"><span class="brand-mark"><img src="brand/app-icon-v2.png" width="34" height="34" alt="" decoding="async"></span><span class="brand-name">SCRIPTABLE <span>ANDROID</span></span><span class="edition-pill">RU 0.2.1-3</span></div><div class="top-head"><div><h1>' + title + '</h1><p class="subtitle">' + subtitle + '</p></div>' + (action || '') + '</div>';
   }
   function navigate(tab) {
     if (!flushSave()) return false;
@@ -178,7 +178,7 @@
     const about = main.querySelector('.about-box');
     if (about) {
       about.previousElementSibling.insertAdjacentHTML('beforebegin', '<p class="settings-title">Автоматизация</p><div class="settings-group"><div class="settings-row">' + icon('widget') + '<span class="settings-row-label">Обновить виджеты<small>Запустить скрипты виджетов на главном экране</small></span><button id="widget-refresh">Обновить</button></div><div class="settings-row">' + icon('clock') + '<span class="settings-row-label">Фоновый запуск<small>Настроить расписание и фоновое обновление</small></span><button id="alarm-settings">Настройки</button></div></div><p class="settings-title">Облако и копии</p><div class="settings-group"><div class="settings-row">' + icon('cloud') + '<span class="settings-row-label">Облачная папка<small>Выберите локальную или облачную папку</small></span><button id="cloud-connect">Выбрать</button></div><div class="settings-row">' + icon('sync') + '<span class="settings-row-label">Синхронизация<small>Обмен файлами между папкой и приложением</small></span><button id="cloud-sync">Синхр.</button></div></div>');
-      about.querySelector('.about-version').textContent = '0.2.1-ru2 · РУССКАЯ ВЕРСИЯ';
+      about.querySelector('.about-version').textContent = '0.2.1-ru3 · РУССКАЯ ВЕРСИЯ';
       about.querySelector('.brand-mark').innerHTML = '<img src="brand/app-icon-v2.png" width="62" height="62" alt="Scriptable Android Значок" decoding="async">';
     }
     for (const [id, action, success] of [['cloud-connect', 'cloud.configure', 'Настройки облака обновлены'], ['cloud-sync', 'cloud.sync', 'Синхронизация завершена'], ['widget-refresh', 'widget.refresh', 'Виджеты обновлены'], ['alarm-settings', 'alarm.settings', 'Открыты настройки расписания']]) {

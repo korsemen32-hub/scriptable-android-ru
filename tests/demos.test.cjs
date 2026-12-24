@@ -174,6 +174,44 @@ if (!isMainThread && workerData?.demoHarness) {
       return { end, messages, operations, syncOperations, files, notifications, clipboard };
     } finally { clearTimeout(timeout); await worker.terminate(); }
   }
+  test('Persik: widget actions update one instance without opening any UI', async () => {
+    const script = { id:'s-cat', name:'Персик', code:fs.readFileSync(path.resolve(__dirname,'../examples/Persik.js'),'utf8') };
+    let files={}, buttons, last;
+    for (const action of [null,'feed','play','sleep','wake',null]) {
+      const queryParameters = action ? Object.fromEntries(new URL(buttons.find(b=>b.url.endsWith('pet='+action)).url).searchParams) : {};
+      if(action) assert.equal(queryParameters.background,'1');
+      const result = await runExample(script,{files,context:{args:{queryParameters},config:{runsInWidget:true,runsInApp:false,widgetId:42,widgetFamily:'medium'}}});
+      assert.equal(result.end.type,'done',result.end.message);
+      assert.deepEqual(result.operations.map(o=>o.action),action?['file.op','widget.save']:['widget.save']);
+      const saved=result.operations.at(-1).payload;
+      assert.equal(saved.targetWidgetId,42);
+      buttons=saved.tree.children.at(-1).children;
+      files=result.files;
+      if(action){
+        const pet=JSON.parse(files['/documents/persik-pet-v1.json'].text);
+        if(action==='feed') assert.ok(pet.food>90);
+        if(action==='play') assert.ok(pet.joy>last.joy);
+        if(action==='sleep') assert.ok(pet.nap>pet.time);
+        if(action==='wake') assert.equal(pet.nap,0);
+        last=pet;
+      }
+    }
+  });
+  test('Counter: only a tap increments the persisted value', async () => {
+    const script = { id:'s-counter', name:'Counter', code:fs.readFileSync(path.resolve(__dirname,'../examples/Counter.js'),'utf8') };
+    let files={}, link;
+    for (const [tap, expected] of [[false,0],[true,1],[false,1],[true,2]]) {
+      const queryParameters = tap ? Object.fromEntries(new URL(link).searchParams) : {};
+      const result = await runExample(script,{files,context:{args:{queryParameters},config:{runsInWidget:true,runsInApp:false,widgetId:7,widgetFamily:'medium'}}});
+      assert.equal(result.end.type,'done',result.end.message);
+      const saved = result.operations.at(-1).payload;
+      assert.equal(saved.targetWidgetId,7);
+      assert.equal(saved.tree.children[1].text,String(expected));
+      link=saved.tree.url;
+      assert.equal(new URL(link).searchParams.get('background'),'1');
+      files=result.files;
+    }
+  });
   const expectedActions = {
     'example-hello': ['alert'], 'example-device': ['widget.save'], 'example-notes': ['alert', 'file.op'],
     'example-request': ['request'], 'example-clipboard': ['clipboard.read', 'clipboard.write'],

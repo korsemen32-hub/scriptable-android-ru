@@ -1,4 +1,4 @@
-// Персик • карманный кот для Scriptable RU 0.2.1
+// Персик • карманный кот для Scriptable RU 0.2.1-ru3
 // Запустите скрипт, выберите «Показать виджет» и нажмите «На главный экран».
 // Размер — средний, поле параметра оставьте пустым. Интернет не нужен.
 const name = "Персик";
@@ -31,7 +31,7 @@ function mood() {
 }
 const pick = list => list[Math.floor(Math.random()*list.length)];
 const actions = ["feed", "play", sleeping() ? "wake" : "sleep"];
-let action = config.runsInWidget ? null : (args.queryParameters || {}).pet;
+let action = (args.queryParameters || {}).pet;
 if (!config.runsInWidget && !actions.includes(action)) {
   const menu = new Alert();
   menu.title = name + "  ·  Ур. " + (1 + Math.floor(pet.xp / 5));
@@ -71,7 +71,7 @@ if (action === "sleep") {
   }
 }
 if (earned && ++pet.xp % 5 === 0) line = "Новый уровень! ♥";
-if (!config.runsInWidget) fm.writeString(file, JSON.stringify(pet));
+if (!config.runsInWidget || actions.includes(action)) fm.writeString(file, JSON.stringify(pet));
 
 // Рисуем кота из цветных пикселей. Каждая строка задаёт ряд спрайта.
 const ink = { X:"322238", o:"FFA954", c:"FFF0CF", s:"DE703C", p:"FF8B90",
@@ -168,7 +168,7 @@ const buttons=w.addStack(); buttons.layoutHorizontally();buttons.spacing=6;
 ["Кормить","Играть",sleeping()?"Будить":"Спать"].forEach((caption,i)=>{
   const b=buttons.addStack();b.layoutVertically();b.size=new Size(82,33);
   b.cornerRadius=11;b.backgroundColor=new Color(["FFD096","FFA9C3","CAB9FF"][i]);
-  b.url=runURL+"&pet="+(i===2 ? (sleeping() ? "wake" : "sleep") : actions[i]);
+  b.url=runURL+"&background=1&pet="+(i===2 ? (sleeping() ? "wake" : "sleep") : actions[i]);
   b.addSpacer();label(b,caption,12,"30213F",true).centerAlignText();b.addSpacer();
 });
 w.refreshAfterDate=new Date(sleeping()?pet.nap:now+hour);

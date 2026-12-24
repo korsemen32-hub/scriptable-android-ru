@@ -23,6 +23,8 @@ import java.util.UUID;
 /** Per-instance script widgets rendered with a full Canvas layout instead of flattened text. */
 public final class ScriptWidgetProvider extends AppWidgetProvider {
     private static final String STORE = "widget-preview";
+    private static final String TAP = "dev.scriptable.android.ru.WIDGET_TAP";
+    private static final java.util.Set<Integer> running = new java.util.HashSet<>();
     static final String ACTION_BOUND = "dev.scriptable.android.ru.WIDGET_BOUND";
     static final String ACTION_REFRESH = "dev.scriptable.android.ru.WIDGET_REFRESH";
     private static SharedPreferences store(Context context) { return context.getSharedPreferences(STORE, Context.MODE_PRIVATE); }
@@ -94,6 +96,32 @@ public final class ScriptWidgetProvider extends AppWidgetProvider {
         return new JSONObject().put("requested", requested);
     }
     @Override public void onReceive(Context context, Intent intent) {
+        if (TAP.equals(intent.getAction())) {
+            int id = intent.getIntExtra("widgetId", -1);
+            Uri link = intent.getData();
+            String script = store(context).getString("script." + id, "");
+            if (id <= 0 || !backgroundLink(link, script) || !running.add(id)) return;
+            Context app = context.getApplicationContext();
+            PendingResult pending = goAsync();
+            try {
+                JSONObject params = new JSONObject();
+                for (String key : link.getQueryParameterNames()) params.put(key, link.getQueryParameter(key));
+                JSONObject cfg = new JSONObject().put("widgetId", id).put("scriptId", script)
+                    .put("parameter", store(app).getString("parameter." + id, ""))
+                    .put("family", store(app).getString("family." + id, "medium"))
+                    .put("queryParameters", params);
+                HeadlessWidgetRunner task = new HeadlessWidgetRunner(app, cfg, error -> {
+                    running.remove(id);
+                    pending.finish();
+                    if (error != null) android.widget.Toast.makeText(app, "Не удалось обновить виджет", android.widget.Toast.LENGTH_SHORT).show();
+                });
+                task.start();
+            } catch (Exception error) {
+                running.remove(id);
+                pending.finish();
+            }
+            return;
+        }
         if (ACTION_BOUND.equals(intent.getAction())) {
             String token = intent.getStringExtra("token"); String pending = token == null ? null : store(context).getString("pending." + token, null);
             if (pending == null) return; store(context).edit().remove("pending." + token).apply();
@@ -148,6 +176,15 @@ public final class ScriptWidgetProvider extends AppWidgetProvider {
                 for (int column = 0; column < 8; column++) {
                     RemoteViews cell = new RemoteViews(context.getPackageName(), R.layout.widget_hit_cell);
                     String url = result.urlAt((column + .5f) * width / 8, (row + .5f) * height / 8);
+                    if (url != null && backgroundLink(Uri.parse(url), scriptId)) {
+                        Intent tap = new Intent(context, ScriptWidgetProvider.class).setAction(TAP)
+                            .setData(Uri.parse(url)).putExtra("widgetId", id);
+                        PendingIntent click = PendingIntent.getBroadcast(context, id, tap,
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                        cell.setOnClickPendingIntent(R.id.widget_hit_cell, click);
+                        strip.addView(R.id.widget_hit_row, cell);
+                        continue;
+                    }
                     Intent intent;
                     if (url != null && allowedURL(url)) intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE);
                     else intent = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP).setData(Uri.parse("scriptable-android://run?id=" + Uri.encode(scriptId) + "&widgetParameter=" + Uri.encode(parameter) + "&widgetFamily=" + Uri.encode(family)));
@@ -158,6 +195,12 @@ public final class ScriptWidgetProvider extends AppWidgetProvider {
             }
             manager.updateAppWidget(id, views);
         } catch (Exception ignored) { }
+    }
+    private static boolean backgroundLink(Uri url, String scriptId) {
+        return url != null && url.isHierarchical() && !scriptId.isEmpty()
+            && "scriptable-android".equals(url.getScheme()) && "run".equals(url.getAuthority())
+            && scriptId.equals(url.getQueryParameter("id"))
+            && "1".equals(url.getQueryParameter("background"));
     }
     private static boolean allowedURL(String url) { String scheme = Uri.parse(url).getScheme(); return scheme != null && !scheme.matches("(?i)javascript|data|file|content|intent"); }
 }

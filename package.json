@@ -1,6 +1,6 @@
 {
   "name": "scriptable-android-ru",
-  "version": "0.2.1-ru2",
+  "version": "0.2.1-ru3",
   "private": true,
   "scripts": {
     "test": "node --test tests/demos.test.cjs"
