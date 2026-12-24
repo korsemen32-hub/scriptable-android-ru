@@ -1,0 +1,11 @@
+{
+  "name": "scriptable-android-ru",
+  "version": "0.2.1-ru1",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/demos.test.cjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.0.10"
+  }
+}

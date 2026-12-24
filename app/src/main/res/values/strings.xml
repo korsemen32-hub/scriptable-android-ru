@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Scriptable RU</string>
+    <string name="widget_description">Показывает последний виджет скрипта, нажмите для открытия.</string>
+</resources>
